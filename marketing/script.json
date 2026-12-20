@@ -1,0 +1,124 @@
+{
+ "groups": [
+  {
+   "text": "If you're running Claude Code on a MacBook, I made something for you.",
+   "pauseAfter": 0.5
+  },
+  {
+   "text": "I'd give Claude a task, grab a coffee, and come back way after it was done.",
+   "pauseAfter": 0.7
+  },
+  {
+   "text": "So I turned my notch into a little dashboard for Claude!",
+   "pauseAfter": 0.35
+  },
+  {
+   "text": "You can see what Claude is working on right now, and how much of your usage limit is left.",
+   "pauseAfter": 0.45
+  },
+  {
+   "text": "And the second it's done or needs you, it gives you a little nudge, so you jump right back in.",
+   "pauseAfter": 0.6
+  },
+  {
+   "text": "Honestly? I don't babysit the terminal anymore.",
+   "pauseAfter": 0.6
+  },
+  {
+   "text": "What would you want it to show?",
+   "pauseAfter": 0.0
+  }
+ ],
+ "lines": [
+  {
+   "text": "If you're running Claude Code",
+   "caption": "If you're running Claude Code",
+   "accent": "Claude Code"
+  },
+  {
+   "text": "on a MacBook,",
+   "caption": "on a MacBook,",
+   "accent": "MacBook,"
+  },
+  {
+   "text": "I made something for you.",
+   "caption": "I made something for you.",
+   "accent": ""
+  },
+  {
+   "text": "I'd give Claude a task,",
+   "caption": "I'd give Claude a task,",
+   "accent": ""
+  },
+  {
+   "text": "grab a coffee,",
+   "caption": "grab a coffee,",
+   "accent": "coffee,"
+  },
+  {
+   "text": "and come back way after it was done.",
+   "caption": "and come back way after it was done.",
+   "accent": "way after"
+  },
+  {
+   "text": "So I turned my notch",
+   "caption": "So I turned my notch",
+   "accent": "my notch"
+  },
+  {
+   "text": "into a little dashboard for Claude!",
+   "caption": "into a little dashboard for Claude!",
+   "accent": "dashboard"
+  },
+  {
+   "text": "You can see what Claude",
+   "caption": "You can see what Claude",
+   "accent": ""
+  },
+  {
+   "text": "is working on right now,",
+   "caption": "is working on right now,",
+   "accent": "right now,"
+  },
+  {
+   "text": "and how much of your",
+   "caption": "and how much of your",
+   "accent": ""
+  },
+  {
+   "text": "usage limit is left.",
+   "caption": "usage limit is left.",
+   "accent": "usage limit"
+  },
+  {
+   "text": "And the second it's done or needs you,",
+   "caption": "And the second it's done or needs you,",
+   "accent": "done"
+  },
+  {
+   "text": "it gives you a little nudge,",
+   "caption": "it gives you a little nudge,",
+   "accent": "nudge,"
+  },
+  {
+   "text": "so you jump right back in.",
+   "caption": "so you jump right back in.",
+   "accent": "right back in."
+  },
+  {
+   "text": "Honestly?",
+   "caption": "Honestly?",
+   "accent": ""
+  },
+  {
+   "text": "I don't babysit the terminal anymore.",
+   "caption": "I don't babysit the terminal anymore.",
+   "accent": "anymore."
+  },
+  {
+   "text": "What would you want it to show?",
+   "caption": "What would you want it to show?",
+   "accent": "want it to show?"
+  }
+ ]
+}
