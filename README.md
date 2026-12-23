@@ -1,4 +1,4 @@
-# Claudicator
+# Seshicator
 
 A notch "dynamic island" for macOS that mirrors every running Claude Code terminal session.
 
@@ -27,8 +27,8 @@ Runs at login (on by default; toggle in the menu bar icon → Settings…). Quit
 
 | Source | Gives |
 |---|---|
-| Claude Code hooks → `claudicator-hook event` → Unix socket | Real-time prompt / tool / stop / permission / subagent events |
-| Claude Code statusline → `claudicator-hook statusline` | `rate_limits` (5h + 7d used %, reset times) |
+| Claude Code hooks → `seshicator-hook event` → Unix socket | Real-time prompt / tool / stop / permission / subagent events |
+| Claude Code statusline → `seshicator-hook statusline` | `rate_limits` (5h + 7d used %, reset times) |
 | `~/.claude/sessions/<pid>.json` (polled every 1.5 s) | Which sessions are alive; catches Esc-interrupts that emit no hook |
 
 The hook binary trims payloads in-process (no file contents leave it), never prints on hook calls,
@@ -38,15 +38,15 @@ and exits silently in ~10 ms when the app isn't running.
 
 ```sh
 ./scripts/test.sh          # unit tests (works with Command Line Tools only)
-./scripts/build-app.sh     # build/Claudicator.app
+./scripts/build-app.sh     # build/seshicator.app
 ./scripts/install.sh       # install app + hooks (backs up ~/.claude/settings.json) and launch
-./scripts/uninstall.sh     # remove hooks, app and ~/.claudicator
+./scripts/uninstall.sh     # remove hooks, app and ~/.seshicator
 ```
 
-Debug builds render each state to PNG: `$(swift build --show-bin-path)/Claudicator --snapshot <dir>`.
-The latest raw statusline / notification payloads are kept in `~/.claudicator/debug/`.
+Debug builds render each state to PNG: `$(swift build --show-bin-path)/seshicator --snapshot <dir>`.
+The latest raw statusline / notification payloads are kept in `~/.seshicator/debug/`.
 
 ## Tweaking in Xcode
 
-`open Package.swift`, pick the `ClaudicatorKit` scheme, open `Views/Previews.swift` and show the canvas.
+`open Package.swift`, pick the `SeshicatorKit` scheme, open `Views/Previews.swift` and show the canvas.
 Sizes live in `Layout` (`Panel/NotchGeometry.swift`), colours and fonts in `Views/Theme.swift`.
