@@ -786,6 +786,30 @@ namespace Seshicator
         static bool IsOurs(JsonObject entry) { return (Json.Str(entry, "command") ?? "").Contains(Marker); }
     }
 
+    // MARK: Fullscreen
+
+    /// One visible app window, in screen pixels.
+    public sealed class WindowInfo
+    {
+        public int Left, Top, Right, Bottom;
+        public bool HasTitleBar;
+    }
+
+    public static class FullscreenDetector
+    {
+        /// Whether the window under the island (top centre of `screen`) is fullscreen. `windows` run front to back,
+        /// so a fullscreen app hidden behind a normal window there doesn't count.
+        public static bool IsCovered(WindowInfo screen, IEnumerable<WindowInfo> windows)
+        {
+            var x = (screen.Left + screen.Right) / 2;
+            var under = windows.FirstOrDefault(w => w.Left <= x && x < w.Right && w.Top <= screen.Top && screen.Top < w.Bottom);
+            if (under == null || under.Left > screen.Left || under.Top > screen.Top || under.Right < screen.Right || under.Bottom < screen.Bottom) return false;
+            // With an auto-hiding taskbar a maximized window covers the screen too, but it keeps its title bar and hangs over the edges.
+            return !under.HasTitleBar
+                || (under.Left == screen.Left && under.Top == screen.Top && under.Right == screen.Right && under.Bottom == screen.Bottom);
+        }
+    }
+
     // MARK: Paths
 
     public static class Paths

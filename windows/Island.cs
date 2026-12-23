@@ -50,7 +50,11 @@ namespace Seshicator
         bool moving;
 
         public Mode Mode { get; private set; }
-        public bool Shown { get { return store.Primary != null || focus.IsActive; } }
+        public bool Shown { get { return !hidden && (store.Primary != null || focus.IsActive); } }
+
+        /// Out of the way of a fullscreen app.
+        public bool Hidden { set { if (hidden == value) return; hidden = value; Refresh(); } }
+        bool hidden;
 
         /// The island's target rectangle within this element, for hover hit-testing.
         public Rect Target { get { return new Rect((Layout.WindowWidth - width.Target) / 2, 0, width.Target, height.Target); } }
@@ -273,15 +277,21 @@ namespace Seshicator
 
     /// Transparent, never-focused window at the top centre of the main screen. Windows passes clicks
     /// through its fully transparent pixels, so only the island itself catches the mouse.
+    /// While another app is fullscreen the island stays out of the way, and only peeks out
+    /// (with a sound) when a session finishes, needs the user, or a focus nudges.
     sealed class IslandWindow : Window
     {
         const double HoverDelay = 0.12, CollapseDelay = 0.3, HitSlop = 4;
+        /// How long the island stays out over a fullscreen app after an alert.
+        const double PeekSeconds = 6;
 
         readonly Island island;
         IntPtr handle;
         DateTime? pendingSince;
+        bool fullscreen;
+        DateTime peekUntil;
 
-        public IslandWindow(Island island)
+        public IslandWindow(Island island, SessionStore store, FocusStore focus)
         {
             this.island = island;
             Content = island;
@@ -310,8 +320,31 @@ namespace Seshicator
             clock.Tick += (s, e) => { if (island.Mode != Mode.Collapsed) island.Refresh(); };
             clock.Start();
             var mouse = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(40) };
-            mouse.Tick += (s, e) => FollowMouse();
+            mouse.Tick += (s, e) => { HideOverFullscreen(); FollowMouse(); };
             mouse.Start();
+            var screen = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.5) };
+            screen.Tick += (s, e) => fullscreen = FullscreenMonitor.IsActive();
+            screen.Start();
+            store.Flashed += kind =>
+            {
+                // Nudges already play their own sound; these are silent while the island is in plain sight.
+                if (fullscreen && Preferences.SoundEnabled) Preferences.Play(Preferences.Sound);
+                Peek();
+            };
+            focus.Nudged += Peek;
+        }
+
+        void Peek()
+        {
+            if (!fullscreen) return;
+            peekUntil = DateTime.UtcNow.AddSeconds(PeekSeconds);
+            Place(); // Back on top, in case the fullscreen app is topmost as well.
+        }
+
+        /// Stays while the user is hovering it.
+        void HideOverFullscreen()
+        {
+            island.Hidden = fullscreen && DateTime.UtcNow >= peekUntil && island.Mode == Mode.Collapsed;
         }
 
         void PlaceSoon() { Dispatcher.BeginInvoke(new Action(Place), DispatcherPriority.Background); }

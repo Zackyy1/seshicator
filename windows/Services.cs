@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Linq;
 using System.Media;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Threading;
@@ -206,6 +207,54 @@ namespace Seshicator
             }
             return Encoding.UTF8.GetString(data.ToArray());
         }
+    }
+
+    /// Finds out whether another app is fullscreen on the island's screen (a video, a game, a presentation).
+    static class FullscreenMonitor
+    {
+        public static bool IsActive()
+        {
+            var bounds = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+            return FullscreenDetector.IsCovered(new WindowInfo { Left = bounds.Left, Top = bounds.Top, Right = bounds.Right, Bottom = bounds.Bottom }, AppWindows());
+        }
+
+        /// Front to back. Leaves out the desktop, minimized windows, ones on other virtual desktops, and
+        /// overlays (graphics drivers, screen recorders, this island), which often span the whole screen unseen.
+        static List<WindowInfo> AppWindows()
+        {
+            var windows = new List<WindowInfo>();
+            EnumWindows((window, _) =>
+            {
+                NativeRect rect;
+                int cloaked;
+                if (!IsWindowVisible(window) || IsIconic(window) || (GetWindowLong(window, ExStyle) & Overlay) != 0) return true;
+                if (DwmGetWindowAttribute(window, Cloaked, out cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
+                var name = new StringBuilder(64);
+                GetClassName(window, name, name.Capacity);
+                if (name.ToString() == "Progman" || name.ToString() == "WorkerW" || !GetWindowRect(window, out rect)) return true;
+                windows.Add(new WindowInfo
+                {
+                    Left = rect.Left, Top = rect.Top, Right = rect.Right, Bottom = rect.Bottom,
+                    HasTitleBar = (GetWindowLong(window, Style) & Caption) == Caption,
+                });
+                return true;
+            }, IntPtr.Zero);
+            return windows;
+        }
+
+        const int Style = -16, ExStyle = -20, Caption = 0x00C00000, Cloaked = 14;
+        /// Click-through, tool window, or never activated.
+        const int Overlay = 0x20 | 0x80 | 0x08000000;
+
+        delegate bool EnumProc(IntPtr window, IntPtr parameter);
+        [StructLayout(LayoutKind.Sequential)] struct NativeRect { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr parameter);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out NativeRect rect);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int size);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
     }
 
     /// Runs the user's focus: ticks once a second while active, nudges (visual + optional sound)

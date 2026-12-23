@@ -46,7 +46,7 @@ namespace Seshicator
 
             var store = new SessionStore(new State { Usage = SessionStore.LoadCachedUsage() });
             var focus = new FocusStore(store);
-            var window = new IslandWindow(new Island(store, focus, app.Shutdown));
+            var window = new IslandWindow(new Island(store, focus, app.Shutdown), store, focus);
             window.Show();
             PipeServer.Start(message => app.Dispatcher.BeginInvoke(new Action(() => store.Receive(message))));
             store.Start();
@@ -129,6 +129,9 @@ namespace Seshicator
             Action showSound = () => soundRow.Visibility = Preferences.SoundEnabled ? Visibility.Visible : Visibility.Collapsed;
             showSound();
 
+            var nudgeSound = Check("Play a sound with each nudge", Preferences.SoundEnabled, value => { Preferences.SoundEnabled = value; showSound(); });
+            nudgeSound.ToolTip = "Also plays when the island peeks out over a fullscreen app because Claude finished or needs you.";
+
             var blocked = new Button { Content = "Turned off in Windows. Open Startup Apps…", Padding = new Thickness(8, 3, 8, 3), HorizontalAlignment = HorizontalAlignment.Left };
             blocked.Click += (s, e) => Process.Start("ms-settings:startupapps");
             Action showBlocked = () => blocked.Visibility = LaunchAtLogin.IsBlocked ? Visibility.Visible : Visibility.Collapsed;
@@ -146,7 +149,7 @@ namespace Seshicator
                 Child = Ui.VStack(12,
                     new TextBlock { Text = "Focus", FontWeight = FontWeights.SemiBold },
                     Row("Nudge every", Choice(Preferences.IntervalChoices, s => s % 60 == 0 ? s / 60 + "m" : s + "s", Preferences.NudgeSeconds, value => Preferences.NudgeSeconds = value)),
-                    Check("Play a sound with each nudge", Preferences.SoundEnabled, value => { Preferences.SoundEnabled = value; showSound(); }),
+                    nudgeSound,
                     soundRow, note, new Separator(),
                     Check("Launch on startup", LaunchAtLogin.IsEnabled, value => { LaunchAtLogin.IsEnabled = value; showBlocked(); }), blocked),
             };

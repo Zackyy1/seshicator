@@ -34,6 +34,7 @@ namespace Seshicator
             FocusTicks();
             Forecasts();
             Settings();
+            Fullscreen();
             Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) failed.");
             return failures == 0 ? 0 : 1;
         }
@@ -202,6 +203,27 @@ namespace Seshicator
             Equal("no reset", Project(10, null).Projection, Projection.Unknown);
             Equal("just opened", Project(1, 5 - 30 / 3600.0).Projection, Projection.Unknown);
             Equal("flat pace", Project(30, 3, 30, -1).PercentAtReset, 30.0);
+        }
+
+        static WindowInfo Win(int left, int top, int right, int bottom, bool titleBar = false)
+        {
+            return new WindowInfo { Left = left, Top = top, Right = right, Bottom = bottom, HasTitleBar = titleBar };
+        }
+
+        static void Fullscreen()
+        {
+            var screen = Win(0, 0, 1920, 1080);
+            Func<WindowInfo[], bool> covered = windows => FullscreenDetector.IsCovered(screen, windows);
+            var video = Win(0, 0, 1920, 1080);
+            Check("fullscreen video", covered(new[] { video }));
+            Check("fullscreen store app keeps its title bar style", covered(new[] { Win(0, 0, 1920, 1080, true) }));
+            Check("no windows", !covered(new WindowInfo[0]));
+            Check("maximized", !covered(new[] { Win(-8, -8, 1928, 1048, true) }));
+            Check("maximized, auto-hiding taskbar", !covered(new[] { Win(-8, -8, 1928, 1088, true) }));
+            Check("video on another screen", !covered(new[] { Win(1920, 0, 3840, 1080) }));
+            Check("small window over the video", covered(new[] { Win(100, 300, 700, 800, true), video }));
+            Check("video behind a maximized window", !covered(new[] { Win(-8, -8, 1928, 1048, true), video }));
+            Check("across both screens", covered(new[] { Win(0, 0, 3840, 1080) }));
         }
 
         static string Commands(JsonObject settings, string name)
