@@ -46,6 +46,22 @@ and exits silently in ~10 ms when the app isn't running.
 Debug builds render each state to PNG: `$(swift build --show-bin-path)/seshicator --snapshot <dir>`.
 The latest raw statusline / notification payloads are kept in `~/.seshicator/debug/`.
 
+## Windows
+
+`windows/` is a native port (C# / WPF) with the same island, hooks, focus and settings. It sits at the top centre of
+the main display, with a tray icon in place of the menu bar item. Nothing to install first: it builds with the
+compiler that ships in Windows 10/11.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\build.ps1       # build\windows\*.exe, runs the tests
+powershell -ExecutionPolicy Bypass -File windows\install.ps1     # install app + hooks (backs up settings.json) and launch
+powershell -ExecutionPolicy Bypass -File windows\uninstall.ps1   # remove hooks, app, preferences and ~\.seshicator
+```
+
+`windows/Core.cs` mirrors `Sources/SeshicatorCore`; change behaviour in both. Differences: a named pipe replaces the
+Unix socket, nudges use Windows' own sounds, and a session's process start time is checked as well as its PID, because
+Windows reuses PIDs quickly. `Seshicator.exe --snapshot <dir>` renders each state to PNG.
+
 ## Tweaking in Xcode
 
 `open Package.swift`, pick the `SeshicatorKit` scheme, open `Views/Previews.swift` and show the canvas.
