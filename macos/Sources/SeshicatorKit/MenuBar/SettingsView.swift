@@ -40,6 +40,7 @@ struct SettingsView: View {
                 ForEach(FocusSettings.intervalChoices, id: \.self) { Text(FocusText.interval($0)).tag($0) }
             }
             Toggle("Play a sound with each nudge", isOn: $focus.isSoundEnabled)
+                .help("Also plays when the island peeks out over a fullscreen app because Claude finished or needs you.")
             if focus.isSoundEnabled {
                 HStack {
                     Picker("Sound", selection: $focus.soundName) {

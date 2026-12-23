@@ -13,6 +13,7 @@ A "dynamic island" for macOS and Windows that shows what every running Claude Co
 - **Click:** a focus card, all sessions with their last prompt and recent steps, usage bars with forecasts, quit button.
 - **Finish pulse:** green hairline when a turn ends; amber when Claude asks you something (permission
   prompts, `AskUserQuestion`, plan approval).
+- **Fullscreen apps (Mac):** the island hides, and peeks out with a sound only when Claude finishes, needs you or a focus nudges.
 
 ## Install
 
