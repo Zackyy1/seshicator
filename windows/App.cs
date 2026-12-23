@@ -15,7 +15,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Seshicator")]
 [assembly: AssemblyProduct("Seshicator")]
 [assembly: AssemblyDescription("Live status of every Claude Code session at the top of your screen")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
 // Without this .NET runs in 4.0 compatibility mode, which has no per-monitor DPI.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
