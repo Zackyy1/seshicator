@@ -86,7 +86,6 @@ and exits silently in ~10 ms when the app isn't running.
 | `macos/` | Mac app (Swift, SwiftUI) |
 | `windows/` | Windows app (C#, WPF) |
 | `assets/` | Icon, its generator (`make-icons.py`) and README images |
-| `marketing/` | Promo video material |
 
 **Mac:**
 
