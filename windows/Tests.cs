@@ -1,4 +1,4 @@
-// Self-check for Core.cs, mirroring Tests/SeshicatorCoreTests. Run by build.ps1.
+// Self-check for Core.cs, mirroring macos/Tests/SeshicatorCoreTests. Run by build.ps1.
 using System;
 using System.Collections.Generic;
 using System.Linq;

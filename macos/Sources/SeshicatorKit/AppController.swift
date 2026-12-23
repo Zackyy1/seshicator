@@ -25,6 +25,8 @@ public final class AppController: NSObject, NSApplicationDelegate {
             NSLog("Seshicator: cannot create %@: %@", Paths.appSupport.path, error.localizedDescription)
         }
 
+        HookSetup.runIfNeeded()
+
         let store = SessionStore(state: SessionsState(usage: UsageCache.load()))
         store.onUsageChange = { UsageCache.save($0) }
 

@@ -1,5 +1,5 @@
 // What the island shows: theme, small drawing elements, and the collapsed / hover / expanded content.
-// Port of Sources/SeshicatorKit/Views; sizes and colours match it one to one.
+// Port of macos/Sources/SeshicatorKit/Views; sizes and colours match it one to one.
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -13,6 +13,8 @@ using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Seshicator")]
+[assembly: AssemblyProduct("Seshicator")]
+[assembly: AssemblyDescription("Live status of every Claude Code session at the top of your screen")]
 [assembly: AssemblyVersion("0.1.0.0")]
 // Without this .NET runs in 4.0 compatibility mode, which has no per-monitor DPI.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
@@ -22,15 +24,18 @@ namespace Seshicator
     static class App
     {
         [STAThread]
-        static void Main(string[] args)
+        static int Main(string[] args)
         {
-            if (args.Length == 2 && args[0] == "--snapshot") { Snapshots.Render(args[1]); return; }
+            if (args.Length == 2 && args[0] == "--snapshot") { Snapshots.Render(args[1]); return 0; }
+            if (args.Length == 1 && args[0] == "--uninstall") return Setup.Uninstall();
+            if (!Setup.IsInstalledCopy) return Setup.Install();
 
             bool isFirst;
             using (new Mutex(true, Paths.Pipe, out isFirst))
             {
                 if (isFirst) Run();
             }
+            return 0;
         }
 
         static void Run()
