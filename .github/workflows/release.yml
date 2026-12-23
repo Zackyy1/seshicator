@@ -1,0 +1,102 @@
+# Builds, tests and smoke-tests both apps. Pushing a tag such as v0.1.0 also publishes them on the Releases page.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the app version
+        if: github.ref_type == 'tag'
+        run: test "v$(plutil -extract CFBundleShortVersionString raw macos/Resources/Info.plist)" = "$GITHUB_REF_NAME"
+      - run: ./macos/scripts/test.sh
+      - run: ./macos/scripts/build-app.sh release --arch arm64 --arch x86_64
+      - name: Package
+        run: |
+          lipo macos/build/Seshicator.app/Contents/MacOS/Seshicator -verify_arch arm64 x86_64
+          mkdir dmg
+          cp -R macos/build/Seshicator.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Seshicator -srcfolder dmg -format UDZO Seshicator-macOS.dmg
+      - name: A fresh copy installs its hooks and stays running
+        run: |
+          cp -R dmg/Seshicator.app /Applications/
+          open /Applications/Seshicator.app
+          sleep 10
+          pgrep -x Seshicator
+          grep -q 'seshicator-hook event' ~/.claude/settings.json
+          ./macos/scripts/uninstall.sh
+          if grep -q seshicator-hook ~/.claude/settings.json; then echo 'Hooks left behind'; exit 1; fi
+          test ! -e /Applications/Seshicator.app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: Seshicator-macOS.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and test
+        shell: powershell
+        run: windows\build.ps1
+      - name: Tag matches the app version
+        if: github.ref_type == 'tag'
+        shell: powershell
+        run: |
+          $version = [Reflection.AssemblyName]::GetAssemblyName("$PWD\windows\build\Seshicator.exe").Version.ToString(3)
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "App version is $version" }
+      - name: A fresh copy installs its hooks, stays running and uninstalls
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item windows\build\Seshicator.exe Seshicator-Windows.exe
+          function Invoke-App($path, $arguments) {
+            $app = [Diagnostics.Process]::Start((New-Object Diagnostics.ProcessStartInfo $path, $arguments -Property @{ UseShellExecute = $false }))
+            if (-not $app.WaitForExit(60000) -or $app.ExitCode) { throw "$path $arguments failed" }
+          }
+          $settings = "$HOME\.claude\settings.json"
+          Invoke-App "$PWD\Seshicator-Windows.exe" ''
+          Start-Sleep 5
+          if (-not (Get-Process Seshicator -ErrorAction SilentlyContinue)) { throw 'Not running' }
+          if ((Get-Content $settings -Raw) -notmatch 'seshicator-hook') { throw 'Hooks missing' }
+          Invoke-App "$HOME\.seshicator\bin\Seshicator.exe" '--uninstall'
+          Start-Sleep 15
+          if ((Get-Content $settings -Raw) -match 'seshicator-hook') { throw 'Hooks left behind' }
+          if (Test-Path "$HOME\.seshicator") { throw 'Files left behind' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: Seshicator-Windows.exe
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Seshicator-macOS.dmg Seshicator-Windows.exe \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Seshicator $GITHUB_REF_NAME" --generate-notes \
+            --notes "**Mac** (macOS 14 or later, Apple silicon and Intel): \`Seshicator-macOS.dmg\`
+          **Windows** (10 or 11, 64-bit): \`Seshicator-Windows.exe\`
+
+          Setup steps are in the [README](https://github.com/$GITHUB_REPOSITORY#install)."
