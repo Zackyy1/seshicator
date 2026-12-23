@@ -122,3 +122,7 @@ git tag v0.1.0 && git push origin v0.1.0
 ```
 
 `.github/workflows/release.yml` builds and tests both apps and publishes them. It stops if the tag and versions differ.
+
+## License
+
+[MIT](LICENSE)
