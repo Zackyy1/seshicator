@@ -4,7 +4,11 @@ set -euo pipefail
 HOOK="$HOME/.seshicator/bin/seshicator-hook"
 [[ -x "$HOOK" ]] && "$HOOK" uninstall
 pkill -x Seshicator 2>/dev/null || true
-APP_BIN="$HOME/Applications/Seshicator.app/Contents/MacOS/Seshicator"
-[[ -x "$APP_BIN" ]] && "$APP_BIN" --unregister-login-item
-rm -rf "$HOME/Applications/Seshicator.app" "$HOME/.seshicator"
+for APP in "$HOME/Applications/Seshicator.app" "/Applications/Seshicator.app"; do
+  [[ -d "$APP" ]] || continue
+  "$APP/Contents/MacOS/Seshicator" --unregister-login-item
+  rm -rf "$APP"
+done
+defaults delete local.seshicator 2>/dev/null || true
+rm -rf "$HOME/.seshicator"
 echo "Seshicator removed."

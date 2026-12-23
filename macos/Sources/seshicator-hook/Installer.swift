@@ -10,6 +10,7 @@ enum Installer {
             guard let settings = try JSONSerialization.jsonObject(with: original) as? [String: Any] else {
                 return fail("\(url.path) is not a JSON object; not touching it.")
             }
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try backup(original, of: url)
 
             let updated: [String: Any]

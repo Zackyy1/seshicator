@@ -1,4 +1,4 @@
-// Pure logic: parsing, state reduction, formatting. Port of Sources/SeshicatorCore; keep the two in step.
+// Pure logic: parsing, state reduction, formatting. Port of macos/Sources/SeshicatorCore; keep the two in step.
 // C# 5 only: built with the compiler that ships inside Windows (see build.ps1).
 using System;
 using System.Collections.Generic;

@@ -18,6 +18,9 @@ final class LaunchAtLogin {
 
     /// First launch: turn it on by default. Afterwards the user's choice is left alone.
     func enableByDefaultOnFirstLaunch() {
+        // Opened straight from the disk image or Downloads, the app has no lasting path to register yet.
+        let path = Bundle.main.bundlePath
+        guard !path.hasPrefix("/Volumes/"), !path.contains("/AppTranslocation/") else { return }
         let defaults = UserDefaults.standard
         guard !defaults.bool(forKey: Self.configuredKey) else { return }
         defaults.set(true, forKey: Self.configuredKey)
