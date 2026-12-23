@@ -113,16 +113,6 @@ Windows reuses PIDs quickly. `Seshicator.exe --snapshot <dir>` renders each stat
 
 The latest raw statusline / notification payloads are kept in `~/.seshicator/debug/`.
 
-## Releasing
-
-Set the new version in `macos/Resources/Info.plist` and `windows/App.cs`, commit, then push a matching tag:
-
-```sh
-git tag v0.1.0 && git push origin v0.1.0
-```
-
-`.github/workflows/release.yml` builds and tests both apps and publishes them. It stops if the tag and versions differ.
-
 ## License
 
 [MIT](LICENSE)
